@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Архітектор тексту</title>
+<meta name="claude:search" content="Інтерактивний тренажер з української мови на тему засобів міжфразового зв'язку. Учень повторює теорію, визначає паралельний і послідовний зв'язок, розмічає засоби зв'язку в тексті, складає речення в правильному порядку та розв'язує 32 тести ЗНО. Оформлено як креслення: синя сітка, цеглини-речення, рахунок балів.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1530);--ink:light-dark(#141a2b,#e9edf9);--mut:light-dark(#566079,#a8b2cf);--blue:light-dark(#2340b8,#8fa6ff);--brick:light-dark(#cf4724,#ff7a57);--paper:light-dark(#f3f6ff,#16204a);--line:light-dark(#d5ddf5,#2a3770);--ok:light-dark(#127a4c,#5fd69d);--bad:light-dark(#c22a2a,#ff8080);--card:light-dark(#ffffff,#121b40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,"Golos Text",system-ui,sans-serif;line-height:1.08;margin:0 0 .5em;font-weight:800}
+h2{font-size:clamp(26px,4.2vw,42px)}h3{font-size:clamp(17px,2.2vw,21px);font-weight:600}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mut);max-width:68ch;margin:0 0 1.4em}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:8px 16px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.btn{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+:root .btn{color:light-dark(#fff,#0e1530)}
+.grid-bg{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.fb{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--paper);border-left:4px solid var(--blue)}
+.fb.good{border-color:var(--ok)}.fb.wrong{border-color:var(--bad)}
+.shp{width:22px;height:22px;flex:none;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.top .in{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px max(5vw,16px);max-width:1340px;margin:0 auto;scrollbar-width:none}
+nav.top .in::-webkit-scrollbar{display:none}
+nav.top a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:999px;font-weight:600;font-size:15px;white-space:nowrap}
+nav.top a:hover{background:var(--paper)}
+nav.top .sc{margin-left:auto;flex:none;font-weight:700;color:var(--brick);font-size:15px;padding-left:10px;white-space:nowrap}
+</style>
+<nav class="top"><div class="in">
+<a href="#start">Старт</a><a href="#teoria">Креслярник</a><a href="#m1">Місія 1</a><a href="#m2">Місія 2</a><a href="#m3">Місія 3</a><a href="#m4">Тести</a><a href="#final">Підсумок</a>
+<span class="sc" id="topScore">0 цеглин</span>
+</div></nav>
+
+<style>
+#start{background:var(--paper)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(36px,6vw,64px);color:var(--blue)}
+.hero .tag{display:inline-block;background:var(--brick);color:#fff;font-weight:700;padding:4px 12px;border-radius:999px;font-size:15px;margin-bottom:16px}
+.hero p{font-size:clamp(17px,1.8vw,19px);max-width:52ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:20px 0 24px}
+.stats b{display:block;font:800 clamp(28px,4vw,40px)/1 Unbounded,sans-serif;color:var(--brick)}
+.stats span{font-size:15px;color:var(--mut)}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}.hero .pic{order:-1;max-width:560px;margin:0 auto;width:100%}}
+</style>
+<section class="band grid-bg" id="start"><div class="wrap hero">
+<div>
+<span class="tag">Українська мова</span>
+<h1>Архітектор тексту</h1>
+<p>Текст — не купа речень, а споруда. Пройди чотири місії: повтори креслення, розпізнай тип зв'язку, просвіти текст «рентгеном», збери стіну з речень і розв'яжи тести.</p>
+<div class="stats">
+<div><b>4</b><span>місії</span></div>
+<div><b>7</b><span>засобів зв'язку</span></div>
+<div><b>32</b><span>тести ЗНО</span></div>
+</div>
+<a href="#teoria"><button class="btn" type="button" tabindex="-1">Почати будівництво</button></a>
+</div>
+<div class="pic">
+<svg viewBox="0 0 600 430" role="img" aria-label="Стіна з цеглин, на яких написано засоби зв'язку">
+<defs><linearGradient id="br" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2623d"/><stop offset="1" stop-color="#b93c1c"/></linearGradient>
+<linearGradient id="bb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a59d6"/><stop offset="1" stop-color="#1c33a0"/></linearGradient></defs>
+<ellipse cx="300" cy="405" rx="270" ry="16" fill="#1c33a0" opacity=".14"/>
+<rect x="40" y="388" width="520" height="16" rx="3" fill="#29304a"/>
+<g id="wall" font-family="Golos Text,sans-serif" font-weight="700" font-size="19" fill="#fff" text-anchor="middle"></g>
+<g stroke="#2340b8" stroke-width="1.5" fill="none" opacity=".8">
+<path d="M18 388V92M12 92h12M12 388h12"/><path d="M40 70h520M40 64v12M560 64v12"/>
+</g>
+<text x="300" y="58" text-anchor="middle" font-family="Golos Text,sans-serif" font-size="15" fill="#2340b8" font-weight="600">ЗВ'ЯЗНІСТЬ ТЕКСТУ = МІЦНІСТЬ</text>
+<g transform="translate(470 18) rotate(-8)"><rect width="120" height="40" rx="8" fill="url(#bb)"/><rect width="120" height="6" rx="3" fill="#fff" opacity=".25"/><text x="60" y="27" text-anchor="middle" font-family="Golos Text,sans-serif" font-weight="700" font-size="18" fill="#fff">отже…</text></g>
+</svg>
+</div>
+</div></section>
+
+<style>
+.models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:36px}
+.model{border:2px solid var(--line);border-radius:16px;padding:20px;background:var(--card)}
+.model h3{color:var(--blue)}.model.seq h3{color:var(--brick)}
+.dia{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0;min-height:110px}
+.box{width:46px;height:46px;border:3px solid currentColor;border-radius:8px;display:grid;place-items:center;font:800 18px Unbounded,sans-serif}
+.par{color:var(--blue);display:grid;grid-template-columns:repeat(3,46px);gap:10px 18px;justify-items:center}
+.par .box:first-child{grid-column:2}
+.par i{grid-column:1/-1;height:14px;width:100%;border:3px solid currentColor;border-bottom:0;border-radius:10px 10px 0 0}
+.seq .dia{color:var(--brick)}.arr{font-weight:800;font-size:22px}
+.ex{font-size:15px;color:var(--mut);margin:0}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tool{border-radius:14px;padding:16px;background:var(--paper);border-top:6px solid var(--c)}
+.tool h3{margin-bottom:6px}.tool small{color:var(--mut);font-size:14px;display:block;margin-bottom:6px}
+.tool p{margin:0;font-size:16px}.tool mark{background:none;color:var(--c);font-weight:700;border-bottom:2px solid var(--c)}
+@media(max-width:700px){.models{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="teoria"><div class="wrap">
+<h2>Креслярник: два плани і сім інструментів</h2>
+<p class="lead">Речення в тексті не стоять поруч випадково — вони зчеплені між собою. Спершу визначаємо план будови (вид зв'язку), потім — «розчин», яким скріплено цеглини (засоби зв'язку).</p>
+<div class="models">
+<div class="model"><h3>Паралельний зв'язок · «Центр і сателіти»</h3>
+<div class="dia"><div class="par"><div class="box">1</div><i></i><div class="box">2</div><div class="box">3</div><div class="box">4</div></div></div>
+<p>Речення рівноправні й відносно незалежні одне від одного. Усі вони пояснюють або доповнюють <b>перше</b>. Часто мають однакову будову й однаковий порядок слів.</p>
+<p class="ex">Усі в нашому класі займаються спортом. Дівчата люблять баскетбол та волейбол. Хлопці надають перевагу плаванню. Також у нас є кіберспортсмени.</p></div>
+<div class="model seq"><h3>Послідовний (ланцюговий) · «Естафета»</h3>
+<div class="dia"><div class="box">1</div><span class="arr">→</span><div class="box">2</div><span class="arr">→</span><div class="box">3</div><span class="arr">→</span><div class="box">4</div></div>
+<p>Кожне наступне речення спирається на попереднє і розвиває його думку. Друге речення не має сенсу без першого, третє — без другого.</p>
+<p class="ex">Настала весна. Тому ми організували толоку. Призначили її на суботу, щоб усі мали можливість допомогти.</p></div>
+</div>
+<h3 style="margin-bottom:14px">Засоби міжфразового зв'язку</h3>
+<div class="tools" id="toolsGrid"></div>
+</div></section>
+
+<style>
+#m1{background:var(--paper)}
+.mhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin-bottom:8px}
+.mhead .pts{font-weight:700;color:var(--brick)}
+.m1grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.q1{background:var(--card);border-radius:14px;padding:18px;border:2px solid var(--line);display:flex;flex-direction:column}
+.q1 p{margin:0 0 14px;flex:1}
+.q1 .row{display:flex;gap:8px;flex-wrap:wrap}.q1 .row button{flex:1 1 130px}
+.q1 button.sel.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.q1 button.sel.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+@media(max-width:400px){.m1grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band grid-bg" id="m1"><div class="wrap">
+<div class="mhead"><h2>Місія 1. Який план будови?</h2><span class="pts" id="m1pts"></span></div>
+<p class="lead">Прочитай фрагмент і визнач вид зв'язку між реченнями. Зараховується перша відповідь — подумай, перш ніж натискати.</p>
+<div class="m1grid" id="m1list"></div>
+</div></section>
+
+<style>
+.palette{position:sticky;top:58px;z-index:10;display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--card);border:2px solid var(--line);border-radius:14px;margin-bottom:18px}
+.palette button{border-color:var(--c);font-size:15px;padding:6px 12px;display:flex;align-items:center;gap:6px}
+.palette button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.palette button[aria-pressed=true]{background:var(--c);color:#fff}
+.palette .hint{width:100%;font-size:14px;color:var(--mut);margin:0}
+.xr{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.xcard{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px}
+.xcard .src{font-size:14px;color:var(--mut);margin:0 0 8px}
+.xcard .txt{font-size:clamp(18px,2vw,20px);line-height:1.9;margin:0 0 12px}
+.w{display:inline;min-height:0;padding:1px 6px;border-radius:6px;border:2px dashed var(--blue);background:var(--paper);font-weight:700;line-height:1.4}
+.w[data-t]{border-style:solid;border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.w .lab{font-size:12px;font-weight:600;vertical-align:super;margin-left:3px;color:var(--c)}
+.w.good{outline:3px solid var(--ok)}.w.wrong{outline:3px solid var(--bad)}
+@media(max-width:600px){.xr{grid-template-columns:minmax(0,1fr)}.palette{top:56px;flex-wrap:nowrap;overflow-x:auto;padding:8px;scrollbar-width:thin}.palette button{flex:none;font-size:14px;padding:6px 10px}.palette .hint{display:none}}
+</style>
+<section class="band" id="m2"><div class="wrap">
+<div class="mhead"><h2>Місія 2. Рентген тексту</h2><span class="pts" id="m2pts"></span></div>
+<p class="lead">Обери інструмент на панелі, а потім торкнися виділеного слова, щоб «пофарбувати» його. Коли всі слова в картці розмічено, натисни «Перевірити».</p>
+<div class="palette" id="palette"></div>
+<div class="xr" id="xlist"></div>
+</div></section>
+
+<style>
+#m3{background:var(--paper)}
+.pz{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;margin-bottom:18px}
+.pz .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.pz .top span{font-size:14px;color:var(--mut)}
+.list{display:flex;flex-direction:column;gap:8px;counter-reset:n;margin-top:12px;position:relative}
+.brk{display:flex;gap:8px;align-items:center;color:#fff;background:linear-gradient(#e0603b,#bd3e1d);box-shadow:inset 0 3px 0 rgba(255,255,255,.22),0 3px 0 rgba(0,0,0,.18);font-size:16px;line-height:1.4;padding:6px 6px 6px 0;border-radius:10px;position:relative;user-select:none;-webkit-user-select:none}
+.brk .txt{flex:1;padding:4px 0}
+.brk .no{font:800 15px Unbounded,sans-serif;opacity:.85;flex:none;width:18px;text-align:center}
+.grip{flex:none;width:40px;min-height:44px;display:grid;place-items:center;cursor:grab;touch-action:none;font-size:22px;line-height:1;opacity:.9}
+.grip:active{cursor:grabbing}
+.mv{display:flex;flex-direction:column;gap:4px;flex:none}
+.mv button{min-height:34px;width:40px;padding:0;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:15px;border-radius:7px}
+.mv button:disabled{opacity:.3;cursor:default}
+.brk.drag{z-index:5;box-shadow:0 12px 24px rgba(0,0,0,.3);transform-origin:center;opacity:.96}
+.brk.wrong{box-shadow:0 0 0 3px var(--bad),inset 0 3px 0 rgba(255,255,255,.22)}
+.pz.solved .brk{background:linear-gradient(#3a59d6,#1d34a2)}
+.brk .shp{background:#fff;border-radius:5px;padding:2px;color:#141a2b}
+.pz .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pz .done mark{background:none;color:var(--brick);font-weight:700}
+@media(max-width:480px){.brk{font-size:15px}.grip{width:32px}.brk .no{display:none}}
+</style>
+<section class="band grid-bg" id="m3"><div class="wrap">
+<div class="mhead"><h2>Місія 3. Збери стіну</h2><span class="pts" id="m3pts"></span></div>
+<p class="lead">Цеглини-речення розсипались. Перетягни кожну цеглину за ручку ⠿ на своє місце або пересувай її стрілками ▲ ▼. Коли порядок готовий — натисни «Перевірити». Шукай «зачіпки»: займенники, повтори, сполучники, слова «тобто», «однак», «спочатку».</p>
+<div id="pzlist"></div>
+</div></section>
+
+<style>
+.znowrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:start}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;position:sticky;top:76px}
+.nums button{padding:0;font-weight:700;font-size:15px}
+.nums button.cur{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.nums button.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.nums button.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.nums .info{grid-column:1/-1;font-size:14px;color:var(--mut);margin:6px 0 0}
+.zc{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:clamp(14px,2.4vw,24px)}
+.zc .cnt{font:800 15px Unbounded,sans-serif;color:var(--brick);margin-bottom:8px}
+.zc .intro{font-size:15px;color:var(--mut)}
+.st{display:grid;grid-template-columns:38px minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:10px 0}
+.st>div{padding:10px 12px;border-top:1px solid var(--line)}
+.st>div:nth-child(-n+2){border-top:0}
+.st .ic{display:grid;place-items:center;background:var(--paper);padding:6px}
+.zc .prompt{font-weight:700;margin:14px 0 10px}
+.opts{display:grid;gap:8px}
+.opts button{display:flex;align-items:center;gap:12px;text-align:left;justify-content:flex-start}
+.opts .ltr{font:800 16px Unbounded,sans-serif;width:28px;flex:none;color:var(--blue)}
+.opts .sq{display:flex;gap:6px;flex-wrap:wrap}
+.opts button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
+.zbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.zbar .sp{flex:1}
+.restored p{margin:.4em 0}
+.restored .shp{margin-right:6px;width:18px;height:18px}
+.passage{background:var(--paper);padding:12px 14px;border-radius:10px}
+@media(max-width:860px){.znowrap{grid-template-columns:minmax(0,1fr)}.nums{position:static;order:-1;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}}
+</style>
+<section class="band" id="m4"><div class="wrap">
+<div class="mhead"><h2>Місія 4. Тести</h2><span class="pts" id="m4pts"></span></div>
+<p class="lead">32 справжні тестові завдання з теми «Засоби міжфразової єдності». Обери відповідь — тренажер одразу покаже, чи правильно, і відновить первісний текст. Якщо застряг — візьми підказку: вона назве перше речення.</p>
+<div class="znowrap">
+<div class="zc" id="zcard"></div>
+<div class="nums" id="nums"></div>
+</div>
+<p style="font-size:14px;color:var(--mut);margin-top:18px">Тести взято з сайту <a href="https://zno.osvita.ua/ukrmova/tag-zasobi_mizhfrazovoyi_yednosti/" style="color:var(--blue)">zno.osvita.ua</a>.</p>
+</div></section>
+
+<style>
+#final{background:var(--blue);color:#fff}
+#final h2{color:#fff}
+.rank{font:800 clamp(30px,5vw,52px)/1.05 Unbounded,sans-serif;margin:6px 0 4px}
+.fin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:center}
+.bars{display:grid;gap:14px}
+.bar .lb{display:flex;justify-content:space-between;font-weight:600;margin-bottom:4px;gap:8px}
+.bar .tr{height:16px;background:rgba(255,255,255,.2);border-radius:8px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:#fff;border-radius:8px;transition:width .5s}
+#final button{background:transparent;color:#fff;border-color:rgba(255,255,255,.6);margin-top:18px}
+#final .big{font:800 clamp(48px,8vw,88px)/1 Unbounded,sans-serif}
+@media(max-width:760px){.fin{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="final"><div class="wrap fin">
+<div>
+<h2>Підсумок будівництва</h2>
+<div class="big" id="fBig">0</div>
+<div>цеглин із <span id="fMax"></span></div>
+<div class="rank" id="fRank">Підмайстер</div>
+<p id="fNext" style="opacity:.85;margin:0"></p>
+<button type="button" id="resetAll">Почати все спочатку</button>
+</div>
+<div class="bars" id="fBars"></div>
+</div></section>
+
+<script>
+{
+const ZNO=[{"n": 1, "kind": "order", "intro": "<b>Завдання стосується речень, що первісно, в іншій послідовності, становили зв'язний текст. Прочитайте речення й виконайте завдання до них.<\/b>", "sents": [["T", "Саме завдяки такому всеохопному підходу жодна українська дитина не відчуватиме себе вилученою із соціуму - і це головне завдання реалізації інклюзивної освітньої політики на державному рівні."], ["C", "В Україні найчастіше відповідне навчання розуміють вузько, а саме як такий спосіб здобуття освіти, коли учні або студенти з особливими потребами перебувають у загальному освітньому просторі за місцем свого проживання, що є альтернативою інтернатній системі або домашньому чи індивідуальному навчанню."], ["D", "ЮНЕСКО визначає інклюзивне навчання як «процес звернення і відповіді на різноманітні потреби учнів, щоб забезпечити їхню участь в освітньому процесі, культурних заходах і житті громади»."], ["S", "Іншими словами, утвердження в Україні принципів дійсно інклюзивної віти передбачає створення однакових можливостей щодо всіх категорій дітей зокрема й для 18 546 школярів з особливими потребами (станом на 2018 рік)."], ["Z", "Питання інклюзії, безсумнівно, варто розглядати ширше, а не лише як створення доступного освітнього простору для дітей з особливими потребами."]], "prompt": "Зміст первісного тексту буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["DTSZC", "DZSCT", "DTCZS", "DSTZC", "DCZST"], "answer": 4}, {"n": 2, "kind": "order", "intro": "<b>Завдання стосується речень, що первісно, в іншій послідовності, становили зв'язний текст. Прочитайте речення й виконайте завдання до них.<\/b>", "sents": [["T", "Коли нас так усамітнили, це виявилося руйнівною силою, і саме тому всі знову почали телефонувати одне одному, щоб соціалізуватися."], ["C", "Такий стан якому немає альтернативи, – це своєрідне ув’язнення в одиночній камері, адже бути людиною можна тільки в громаді."], ["D", "Ізоляція – жахливе явище, що руйнує нашу ідентичність, індивідуальність, але в умовах пандемії людство повинно було до цього вдатися."], ["S", "Лише перебуваючи в ній, ми стаємо собою справжніми, хоча кожен має право на неповторність, унікальність."], ["Z", "Погодьмося, це є цілком природно: людина прагне до суспільства, хоче бодай якось вийти з ізоляції або принаймні зменшити її тягар хоча б за допомогою телефона."]], "prompt": "Зміст первісного тексту буде відновлено, якщо речення розташувати в такій послідовності", "options": ["DTCSZ", "DZSCT", "DCSTZ", "DSTZC", "DTZCS"], "answer": 2}, {"n": 3, "kind": "order", "intro": "<b>Завдання стосується речень, що первісно, в іншій послідовності, становили зв'язний текст. Прочитайте речення й виконайте завдання до них.<\/b>", "sents": [["T", "Кожен охочий може взяти собі такий пакетик і посіяти його вміст біля своєї домівки, а завдяки цьому вдасться виростити 36 000 польових рослин, які, приваблюючи метеликів, сприятимуть збереженню популяції."], ["C", "Навіть такий незвичний спосіб підтримки комах має насправді величезне значення, оскільки від диких запилювачів залежить як сільське господарство Великої Британії, так й екосистема Британських островів загалом."], ["D", "Ці постери, кожен з яких має 3 000 відривних пакетиків з насінням польових рослин, розмістили в різних районах Лондона."], ["S", "Щоб хоч якось зарадити цій небезпеці, один з косметичних брендів, як повідомляє видання «The Drum», створив оригінальні рекламні постери з насінням."], ["Z", "Після потужних весняних штормів, у Великій Британії майже двадцять відсотків видів метеликів опинилися під загрозою зникнення."]], "prompt": "Зміст первісного тексту буде відновлено, якщо речення розмістити в такій послідовності ", "options": ["ZDCTS", "ZSDTC", "ZTSDC", "ZSTDC", "ZCDST"], "answer": 1}, {"n": 4, "kind": "order", "intro": "<b>Завдання стосується речень, що первісно, в іншій послідовності, становили зв'язний текст. Прочитайте речення й виконайте завдання до них.<\/b>", "sents": [["T", "Однак чиста вода в Україні таки є: скуштувати її можна на Полтавщині, де майже всю її беруть з підземних джерел."], ["C", "Оскільки <i>очисні<\/i> <b>споруди<\/b> розраховано на <b>І<\/b> і <b>ІІ класи<\/b> забруднення, то 80 % проб питної води не відповідають вимогам стандарту."], ["D", "Вода, як відомо, відіграє найважливішу <b>роль<\/b> у житті людини, проте нині 80 % українців змушені споживати неякісну воду, тому що беруть її з поверхневих джерел, <i>екологічний<\/i> <b>стан<\/b> яких щороку погіршується."], ["S", "<i>Далека<\/i> від нормативних вимог і вода з Дніпра, яку використовує майже 75 % населення України."], ["Z", "Це відбувається через <i>погане<\/i> <b>очищення<\/b> стічних побутових і промислових вод, наслідком якого стає <i>надмірне<\/i> насичення водойм органікою і наближення їх до ІІІ класу забруднення."]], "prompt": "Зміст первісного тексту буде відновлено, якщо речення розмістити в такій послідовності  ", "options": ["DZTSC", "DTSCZ", "DSCZT", "DCZST", "DZCST"], "answer": 4}, {"n": 5, "kind": "order", "intro": "", "sents": [["D", "Ось так роздумуючи, він раптом пригадав <b><i>слова <\/i><\/b>свого приятеля про те що добре було б завжди мати напохваті мішок для сміття."], ["T", "Тоді Василюк просто загорівся ідеєю про одноразові <b><i>торбинки, <\/i><\/b>запропонував виготовляти їх з поліетилену, а за кілька місяців без цих побутових реалій не уявляли свого <b><i>життя <\/i><\/b>вже десятки тисяч людей."], ["C", "Це здається неймовірним, але мішками для сміття люди почали користуватися лише 1950 року."], ["Z", "Спочатку наш земляк розмірковував над приладом, що працював би за принципом пилотяга й засмоктував би непотріб до <b><i>машини.<\/i>"], ["S", "<b><i>Мерія <\/i><\/b>канадського міста Вінніпега звернулася до Гаррі Василюка, інженера українського походження, з проханням вирішити проблему випадання сміття під час завантаження контейнерів."]], "prompt": "Первісний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["CSDZT", "CZTDS", "CTSZD", "CDTSZ", "CSZDT"], "answer": 4}, {"n": 6, "kind": "order", "intro": "", "sents": [["T", "Але згадаймо, що в дитинстві творчими були всі, однак з плином часу й зміною обставин розчарувалися у своїх здібностях."], ["C", "А от сучасні вчені стверджують, що не варто зневірюватись: у кожного з нас є вартісні ідеї, а креативність подібна до м’язів: що частіше її застосовуєш, то краще розвиваєш."], ["D", "Інноваційність і творчість – виразні рушії успіху в діловому світі та чи не найцінніші якості лідерів сьогодення."], ["S", "Тож до науковців варто дослухатися: може, і не кожен із нас митець, але, якщо є бажання, усі однозначно здатні бути по-справжньому творчими юристами, лікарями, маркетологами чи керівниками."], ["Z", "Більшість із нас схильна наділяти цими рисами тих, кого традиційно вважають творчими людьми, а саме фахових художників, скульпторів, дизайнерів тощо."]], "prompt": " Первісний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["DCSTZ", "DSCZT", "DZTCS", "DCTSZ", "DTSZC"], "answer": 2}, {"n": 7, "kind": "order", "intro": "", "sents": [["T", "Однак, чиста вода в Україні є: скуштувати таку можна на Полтавщині, де майже всю її беруть з підземних джерел."], ["C", "Оскільки <b><i>очисні<\/i><\/b> споруди розраховано на І і ІІ класи забруднення, то 80 % проб питної води не відповідають вимогам стандарту."], ["D", "Вода, як відомо, відіграє найважливішу роль у житті людини, проте нині 80 % українців змушені споживати неякісну воду, тому що беруть її з поверхневих джерел, <b><i>екологічний<\/i><\/b> стан яких щороку стає гіршим."], ["S", "<b><i>Далека<\/i><\/b> від нормативних вимог і вода з Дніпра, яку використовує майже 75 % населення України."], ["Z", "Це відбувається через <b><i>погане<\/i><\/b> очищення стічних побутових і промислових вод, наслідком якого є <b><i>надмірне<\/i><\/b> насичення водойм органікою і наближення їх до ІІІ класу забруднення."]], "prompt": "Первісний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["DTZSC", "DZCST", "DSCZT", "DTSCZ", "DCTSZ"], "answer": 1}, {"n": 8, "kind": "order", "intro": "", "sents": [["D", "Визначаючись з інвестуванням, зважають на незалежність вартості вибраного об’єкта від політичної ситуації в державі, захищеність від <b><i>утручання <\/i><\/b>третіх сторін у <b><i>процес <\/i><\/b>володіння та розпорядження ним тощо."], ["S", "Таку ситуацію пояснюють нестабільністю курсів, тому громадяни прагнуть вкладати <b><i>кошти <\/i><\/b>в іноземну валюту, коштовні речі, нерухомість та дорогоцінні метали."], ["C", "Отже, цифрова валюта стає популярною в деяких країнах, відтак формують інфраструктуру її продажу через <b><i>термінали<\/i><\/b>, розширюють мережу комерційних і виробничих структур, які уможливлюють розрахунок електронними грішми."], ["Z", "Останнім часом дехто вважає, що бажаним критеріям відповідає новий інструмент фінансового ринку – електронні гроші, основними перевагами яких є конфіденційність, незалежність від держави, відсутність територіальних і часових обмежень у трансакціях, низька вартість обслуговування."], ["T", "У <b><i>період <\/i><\/b>поглиблення кризових явищ у світовій економіці, люди в багатьох країнах часто уникають заощаджень у національних грошових одиницях."]], "prompt": " Первісний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["TSDZC", "TCZDS", "TDSZC", "TCDZS", "TSZDC"], "answer": 0}, {"n": 9, "kind": "order", "intro": "", "sents": [["D", "<b><i>Представники <\/i><\/b>комітету зазначили, що вона почала свій шлях боротьби ще 2014 року на Донбасі й захищаючи Україну від російської агресії, за весь цей час продемонструвала надзвичайну фізичну та моральну стійкість."], ["S", "Це завжди <b><i>жінки<\/i><\/b>, які виявили лідерство, мужність, винахідливість і готовність жертвувати заради інших."], ["T", "До речі, це не перша нагорода мужньої жінки: наприкінці 2022 року Юлія Паєвська отримала премію Станіслава Вінценза «За гуманістичне служіння та внесок у розвиток регіонів» та присвятила її дитячому письменнику Володимирові Вакуленку, якого вбили російські <b><i>окупанти<\/i><\/b>."], ["Z", "Міжнародна <b><i>премія <\/i><\/b>IWOC («Найхоробріша жінка світу»), заснована 2007 року, – це американська відзнака, яку Державний департамент США щороку вручає представницям різних країн."], ["C", "У 2023 році лауреатками IWOC стали <b><i>поборниці <\/i><\/b>з 11 держав, серед них була й українка Юлія Паєвська – парамедикиня і волонтерка, відома всім під позивним Тайра."]], "prompt": " Первісний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["ZSDCT", "ZDSCT", "ZDTSC", "ZTCSD", "ZSCDT"], "answer": 4}, {"n": 10, "kind": "order", "intro": "", "sents": [["T", "А далі взагалі маємо парадокс: виявляється, <b><i>гіперпокликання<\/i><\/b> не завжди переадресовує навіть на зовсім «свіжу» вебсторінку, створену лише кілька років тому..."], ["C", "Відома фраза «<b><i>інтернет<\/i><\/b> пам'ятає все» створила ілюзію, що за потреби миттєво можемо відновити тексти, музику чи відео."], ["D", "Навіть якщо він уже не працюватиме <b><i>роки<\/i><\/b> не стануть на заваді: текст міг зберегтися на сервері, однак багаторічна практика свідчить зовсім про інше."], ["S", "Якщо гіперпокликанню понад десять років, то, як запевняють досвідчені користувачі, <b><i>шанси<\/i><\/b> знайти дані, розміщені колись на вже не доступній сторінці, просто мізерні."], ["Z", "Це хибне уявлення сформувало в нас наївне переконання, що будь-коли можна знайти необхідні <b><i>відомості<\/i><\/b> на сайті, де їх було розміщено дуже давно."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["CZDST", "CSDZT", "CTZSD", "CDTSZ", "CDZTS"], "answer": 0}, {"n": 11, "kind": "order", "intro": "", "sents": [["S", "Вони не мають матеріальних благ, їх не турбують соціальний <b><i>статус<\/i><\/b> чи рівень та якість існування, а для радості вистачає можливості любити весь світ."], ["Z", "Любов до життя і є нашим дитячим секретом щастя, але ми, подорослішавши, чомусь утрачаємо цей особливий <b><i>дар<\/i><\/b>."], ["C", "Парадокс полягає в тому, що з народження будь-хто може отримувати цілковите <b><i>задоволення<\/i><\/b> від життя і це яскраво демонструють діти."], ["T", "На думку науковця, кожна людина понад усе прагне досягти повноти <b><i>існування<\/i><\/b> й насолоджуватися цим відчуттям."], ["D", "Фінський учений Тимо Айраксинен від початку кар'єри досліджував теорію <b><i>щастя<\/i><\/b> й узагальнив свої міркування в монографії."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["DSZCT", "DSCTZ", "DTCSZ", "DTSZC", "DCZTS"], "answer": 2}, {"n": 12, "kind": "order", "intro": "", "sents": [["Z", "У виборі способу <b>пересування<\/b> головним критерієм теж не має бути швидкість."], ["S", "Сьогодні мандрівники все частіше обирають <b>усвідомленість<\/b> і сповільненість у подорожах, а не намагання побачити всю країну, за кілька днів."], ["T", "Те саме стосується й <b>харчування<\/b>: замість поспіху й фастфуду краще обрати локальні продукти, сімейні <b>ресторани<\/b>, страви, які розповідають історію місця, а не лише дають енергію."], ["C", "Наприклад, <b>потяг<\/b>, а не літак дозволяє побачити зміну пейзажів та ознайомитися з місцевими ландшафтами."], ["D", "Хоч локації можуть бути різними: як непримітні села в горах або біля моря, так і великі туристичні міста, головна умова – вони не повинні змінювати одна одну щогодини."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["SDZTC", "SZTCD", "SCTZD", "SDZCT", "STZCD"], "answer": 3}, {"n": 13, "kind": "order", "intro": "", "sents": [["Z", "Японська <b>компанія<\/b>1981 року створювала гру, яка мала врятувати її від фінансового краху."], ["S", "Однак, уже 1983 року Маріо перетворили на сантехніка, оскільки нові рівні включали <b>труби<\/b>, які згодом стали культовим елеметом у франшизі."], ["T", "<b>Розробники<\/b> планували використати персонажів із відомого мультфільму, але через проблеми з ліцензією художник вирішив створити нових героїв."], ["C", "Спочатку він працював теслею, адже <b>дія<\/b> гри відбувалася на будівельному майданчику<i>. <\/i>"], ["D", "Так з’явився Маріо – чоловік, який мав простий вигляд через технічні обмеження: <b>кепка<\/b> приховувала складності в анімації волосся, а вуса дали змогу уникнути промальовування рота."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["ZCDST", "ZSTDC", "ZTDCS", "ZDTCS", "ZTCSD"], "answer": 2}, {"n": 14, "kind": "order", "intro": "", "sents": [["Z", "Спочатку <b>перегони<\/b> проводили на дорогах загального користування, вони були більше випробуванням надійності та швидкості техніки, ніж спортивним заходом."], ["S", "Формула-1 стала найпрестижнішою серією автоперегонів у світі, збираючи найкращих перегонників і <b>команди<\/b> з усього світу."], ["T", "Історія автоспорту почалася з винаходу автомобілів наприкінці ХІХ <b>століття<\/b>."], ["C", "Перші спеціалізовані перегонові траси, як-от Індіанаполіс і Ле-Ман стали місцем <b>проведення<\/b> знаменитих перегонів."], ["D", "Однак із розвитком автомобільної індустрії та появою спеціалізованих трас <b>автоспорт<\/b> став набувати все більшої популярності."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["TSDCZ", "TZSDC", "TCDZS", "TDCSZ", "TZDCS"], "answer": 4}, {"n": 15, "kind": "order", "intro": "", "sents": [["Z", "Гауеллс, навіть, пропонував міській владі за велику суму провести <b>розкопки<\/b> на сміттєзвалищі й організувати пошуки твердого диска, але йому відмовили."], ["S", "На його твердому диску зберігалося понад 7500 біткоїнів."], ["T", "Тобто <b>він<\/b> власноруч позбувся кількох сотень мільйонів доларів."], ["C", "Британець викинув твердий <b>диск<\/b>, а коли Джеймс зрозумів помилку, знайти <b>накопичувач<\/b> уже було неможливо."], ["D", "Джеймс Гауеллс,  чоловік із Ньюпорта, – безвідповідальний <b>тримач<\/b> криптовалюти."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["DSCTZ", "DTSZC", "DZCTS", "DCSZT", "DSZCT"], "answer": 0}, {"n": 16, "kind": "order", "intro": "", "sents": [["Z", "Однак напрямок на «екологічність» поширився й на інші <b>сфери<\/b>."], ["S", "Екопродукція – це загальна <b>назва<\/b> товарів, вироблених з екологічно чистої сировини, без використання хімічних барвників та інших речовин створених штучно."], ["T", "Наприклад, у моду входить <b>одяг<\/b> із натуральних тканин (льону або бавовни) без штучних барвників, перероблений океанський пластик використовують для виробництва корпусів побутової техніки й електроніки, кріпильних елементів, оздоблювальних матеріалів тощо."], ["C", "Найчастіше під цим терміном розуміють харчові <b>продукти<\/b>, які були вирощені натуральним способом, із застосуванням лише органічних добрив і кормів."], ["D", "Широку <b>популярність<\/b> завойовують також різноманітні засоби побутової хімії та гігієнічні засоби, екологічність яких дає змогу уникнути алергії на активні складники."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["STZDC", "SDZTC", "SCDZT", "SCZTD", "SZCTD"], "answer": 3}, {"n": 17, "kind": "order", "intro": "", "sents": [["Z", "Історичні джерела свідчать, що далекого 1395 року родоначальник династії князів Вишневецьких Дмитро Корибут на правому березі річки Горинь заклав <b>замок<\/b>, який витримав не одну облогу татар."], ["S", "З появою нового замку <b>Вишнівець<\/b> на кілька століть став гніздом великого й славного, знакового в українській і польській історії, роду князів Вишневецьких."], ["T", "Окрасою і перлиною давнього містечка Вишнівця, що розкинулося на берегах річки Горинь, є розкішний палац – <b>пам'ятка<\/b> архітектури національного значення."], ["C", "Аби твердиня стала недоступною для ворогів, 1494 року, на стрімкій горі на лівобережжі річки <b>Горинь<\/b> він зводить нову оборонну споруду."], ["D", "Та спустошення Вишнівця змусило князя Михайла Васильовича Вишневецького перенести замок і <b>поселення<\/b> в надійнішу місцевість."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["TZDCS", "TSDCZ", "TZCSD", "TDZCS", "TCSZD"], "answer": 0}, {"n": 18, "kind": "order", "intro": "", "sents": [["Z", "Зараз найвідоміші <b>компанії<\/b> розробляють власні, віртуальні світи."], ["S", "Сьогодні метавсесвіт здається багатьом чимось далеким, незрозумілим і непотрібним, проте все вказує на те, що насправді – це <b>початок<\/b> нової цифрової ери, яку прогнозують експерти."], ["T", "Метавсесвіт – це майбутній <b>рівень<\/b> взаємодії людей із брендами та іншими людьми з різних країн, який став доступним уже сьогодні."], ["C", "Метавсесвіт – цифровий <b>світ<\/b>, що не має ні фізичних, ні часових, ні просторових кордонів."], ["D", "Завдяки йому кожен із нас, залишаючись удома, може бути скрізь і робити що завгодно: знайомитися з новими колекціями брендів, проводити презентації, відвідувати <b>концерти<\/b> та виставки тощо."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["CTSZD", "CDTSZ", "CZDTS", "CDZTS", "CZDST"], "answer": 3}, {"n": 19, "kind": "order", "intro": "", "sents": [["Z", "Самокеровані автомобілі, високотехнологічна робототехніка, керування дорожнім рухом за допомогою ШІ, обслуговування інтелектуальних мереж та багато іншого – ось лише кілька прикладів, які натякають на <b>роль<\/b> штучного інтелекту."], ["S", "Наприклад, багато постачальників навігаційних послуг застосовують штучний інтелект для аналізу даних і надання інформації, яка полегшує людям навігацію та надає <b>оновлення<\/b> про дорожню ситуацію в реальному часі, роблячи поїздки ефективнішими."], ["T", "У світі штучний <b>інтелект<\/b> став широко використовуваним терміном у багатьох технологічних дискусіях."], ["C", "Ще однією сферою, де штучний інтелект стає все більш значущим у нашому побуті, є банки, які надають змогу здійснювати фінансові <b>операції<\/b> з мобільних пристроїв."], ["D", "Попри поодинокі <b>новини <\/b>про розробки в цій галузі варто зазначити, що ШІ вже міцно вкоренився в нашому повсякденному житті."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["TZDCS", "TDSCZ", "TZDSC", "TSZCD", "TZSDC"], "answer": 2}, {"n": 20, "kind": "order", "intro": "", "sents": [["Z", "<i>Глобальне <b>потепління<\/b> призводить до танення льодовиків і крижаних щитів, що змінює розподіл маси планети й уповільнює її обертання.<\/i>"], ["S", "<i>Це <b>явище<\/b> спричинене глобальним потеплінням та діями людини, і може призвести до порушень роботи систем зв'язку та космічної навігації.<\/i>"], ["T", "<i>За словами науковців, якщо така <b>тенденція<\/b> збережеться, то до кінця століття вплив клімату на тривалість доби може перевищити гравітаційну дію Місяця. <\/i>"], ["C", "<i>Доба на Землі стає довшою через людську діяльність, яка впливає на <b>клімат<\/b>. <\/i>"], ["D", "<i> <b>Науковці<\/b> з'ясували, що тривалість доби на Землі щостоліття зростає на 1,33 мілісекунди. <\/i>"]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["DTSZC", "DSCZT", "DZCTS", "DSZTC", "DCZST"], "answer": 1}, {"n": 21, "kind": "order", "intro": "", "sents": [["Z", "<i>Ініціативу започаткували 2022 року для відзначення місць із особливим історичним і символічним значенням для світового <b>кіно<\/b>. <\/i>"], ["S", "<i>Відповідне <b>рішення<\/b> ухвалила Європейська кіноакадемія та в такий спосіб визнала студію одним з найважливіших центрів кіновиробництва Східної Європи.<\/i>"], ["T", "<i>Включення до переліку Європейської кіноакадемії підкреслює значення українського кіно, як частини ширшого європейського культурного простору, це також акцентує необхідність <b>збереження<\/b> таких об’єктів для майбутніх поколінь.<\/i>"], ["C", "<i>Національну кіностудію художніх фільмів імені Олександра Довженка офіційно включили до переліку «<b>Скарби<\/b> європейської кінокультури».<\/i>"], ["D", "<i>До оновленого списку також увійшли кінотеатри та знімальні <b>майданчики<\/b> з Берліна, Стокгольма, Риги та Таллінна.<\/i>"]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["CSZDT", "CSDZT", "CZSTD", "CDZTS", "CTSZD"], "answer": 0}, {"n": 22, "kind": "order", "intro": "", "sents": [["Z", "<i>Ідея конкурсу виникла в письменника і телевізійника С. Пульєзе, а пропозицію підтримав директор Швейцарського товариства радіомовлення й <b>телебачення<\/b> М. Безансон у січні 1955 року, під час зустрічі країн Європейської мовної спілки в Монако.<\/i>"], ["S", "<i>Щороку фестиваль розвивався і набував популярності, за всю історію «Євробачення» його скасовували лише 2020 року через пандемію, спричинену коронавірусом.<\/i>"], ["T", "<i>Відтоді <b>конкурс<\/b> розширився по всій Європі та за її межами, зокрема його учасниками стали Ізраїль та Австралія.<\/i>"], ["C", "<i>Головною метою <b>створення<\/b> конкурсу стало збереження миру, адже «Євробачення» засновано в час, коли Європа відновлювалася після Другої світової війни.<\/i>"], ["D", "<i>Пісенний конкурс «Євробачення» було започатковано як технічний <b>експеримент<\/b> у телебаченні: одночасне транснаціональне мовлення в прямому ефірі в 1950-х було новаторством.<\/i>"]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["DZSTC", "DSZCT", "DZCTS", "DCZTS", "DTSZC"], "answer": 2}, {"n": 23, "kind": "order", "intro": "", "sents": [["Z", "<b><i>Асортимент<\/i><\/b><i> змінювали кілька разів, поки брати МакДональди не дійшли висновку, що він повинен бути стандартним і містити лише ті страви, які мають попит. <\/i>"], ["S", "<i>Завдяки цій системі, клієнтів обслуговували дуже швидко і <b>водночас<\/b> якісно. <\/i>"], ["T", "<i>Так у <b>меню<\/b> залишилися тільки знамениті гамбургери, картопля фрі, безалкогольні напої, чизбургери.<\/i>"], ["C", "<i>МакДональдз став першим в історії закладом громадського <b>харчування<\/b>, де використовували конвеєрний спосіб для приготування та подавання страв. <\/i>"], ["D", "<i>Ще однією відмінною рисою закладу було те, що клієнтам не було потрібне столове <b>приладдя<\/b>, адже їжу зручно запаковували.<\/i>"]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["CSZDT", "CSDZT", "CZSTD", "CDZTS", "CTSZD"], "answer": 1}, {"n": 24, "kind": "order", "intro": "", "sents": [["Z", "<i>Під час розкопок курганів, було знайдено срібні <b>бляшки<\/b> VI ст., на яких зображено чоловіків у вишиванках.<\/i>"], ["S", "<b><i>Орнамент<\/i><\/b><i> на них схожий на той, що вишитий на народному костюмі XVIII ст.<\/i>"], ["T", "<b><i>Вишивання<\/i><\/b><i> споконвіку було одним із найулюбленіших видів декоративно-прикладного мистецтва українців. <\/i>"], ["C", "<i>Перші <b>згадки<\/b> про вишитий одяг скіфів, які жили на землях нинішньої України, трапляються ще у свідченнях Геродота, датованих до VIII ст. до н.<\/i> <i>е. <\/i>"], ["D", "<i>Протягом століть <b>зміст<\/b> вишитих символів поступово втрачався, однак найпоширеніші зразки геометричного та рослинного орнаменту використовують і сьогодні.<\/i>"]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["CSZDT", "CSDZT", "CZSTD", "CDZTS", "CTSZD"], "answer": 2}, {"n": 25, "kind": "order", "intro": "", "sents": [["Z", "<i>Верхні ноти –  це найбільш леткі компоненти, які формують перше <b>враження<\/b>.<\/i>"], ["S", "<i>Умовно <b>аромат<\/b> складається з трьох рівнів: верхніх нот, нот серця та базових нот.<\/i>"], ["T", "<i>Сучасна парфумерія, крім ефірних олій, часто використовує їхні очищені синтетичні аналоги, які є стабільнішими, дешевшими, безпечнішими та мають прогнозовану <b>якість<\/b>.<\/i>"], ["C", "<i>Створення парфуму – це не романтичне змішування квіткових олій у красивій лабораторії, а складний процес, що поєднує органічну хімію, аналітичні методи, та <b>мистецтво<\/b> композиції.<\/i>"], ["D", "<i>Ноти серця –  це основна частина аромату, яка розкривається після зникнення перших компонентів, а ноти серця проявляються за 10–30 хвилин після <b>нанесення<\/b>.<\/i>"]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["CSZDT", "CSDZT", "CZSTD", "CDZTS", "CTSZD"], "answer": 0}, {"n": 26, "kind": "order", "intro": "", "sents": [["Z", "Чоловік удень працював листоношею, а ночами при світлі <b>лампи<\/b> будував свою споруду, натхненням для якої стали поштові листівки."], ["S", "Згодом він почав щодня збирати <b>каміння<\/b> під час своїх маршрутів: спочатку носив його в кишенях, потім у кошиках, а згодом перевозив у тачці."], ["T", "<b>Історія<\/b> почалася 1879 року, коли Шеваль, розносячи пошту, випадково натрапив на незвичайний камінь."], ["C", "Французький листоноша Фердинанд Шеваль 33 роки будував незвичайний <b>палац<\/b>, який уважають архітектурною пам’яткою Франції та одним із найбільш відомих зразків наївної архітектури."], ["D", "Як наслідок будівля поєднала <b>елементи<\/b> різних архітектурних стилів – від індуїстських храмів і середньовічних замків до швейцарських шале й арабських мечетей."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["CSZDT", "CSDZT", "CZSTD", "CDZTS", "CTSZD"], "answer": 4}, {"n": 27, "kind": "order", "intro": "", "sents": [["Z", "<i>Він єдиний <b>власник<\/b> і куратор музею, у якому представлені скам'янілості, мінерали, артефакти, природничі експонати та освітні виставки.<\/i>"], ["S", "<i>Зараз Андерсон проводить кампанію зі збору коштів, щоб викупити будівлю музею, а в майбутньому <b>хлопчик<\/b> мріє стати палеонтологом.<\/i>"], ["T", "<i>Після відкриття музею в будівлі колишньої пожежної станції та сільської ратуші місцеві жителі почали передавати <b>експонати<\/b>, допомагаючи також із фінансуванням.<\/i>"], ["C", "<i>Хлопчик відкрив Кембриджський <b>музей<\/b> природознавства 10 серпня 2024 року, коли йому було 9 років і 340 днів. <\/i>"], ["D", "<i>Американець Андерсон Тейлор, який народився в місті Кембридж, штат Іллінойс, потрапив до «Книги рекордів Гіннеса», як наймолодший музейний <b>куратор<\/b> у світі.<\/i>"]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["DZSTC", "DSZCT", "DZCTS", "DCZTS", "DTSZC"], "answer": 3}, {"n": 28, "kind": "order", "intro": "", "sents": [["Z", "<i>Першим масовим домашнім роботом став <b>пилосос<\/b>-тарілка, який за допомогою ультразвуку «бачить» стіни й меблі.<\/i>"], ["S", "<i>Сьогодні залізний <b>друг<\/b> може не тільки пропилососити підлогу, а й розважити кота, або навчити дитину програмування.<\/i>"], ["T", "<i>Окрім <b>прибирання<\/b>, існують роботи-газонокосарки, які підстригають траву рівніше за професійного садівника, орієнтуючись за допомогою GPS.<\/i>"], ["C", "<i>Сучасні моделі настільки розумні, що створюють 3D-карту вашої квартири та знають, де стоїть стілець, а де – <b>миска<\/b> з кормом для собаки. <\/i>"], ["D", "<i>У сучасному світі <b>роботи<\/b>-помічники дедалі частіше стають частиною сімей у різних країнах.<\/i>"]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["DZSTC", "DSZCT", "DZCTS", "DCZTS", "DTSZC"], "answer": 1}, {"n": 29, "kind": "order", "intro": "", "sents": [["Z", "Орієнтація на задоволення підліткових потреб призводить до появи «людей-щурів»: так називають себе китайські <i><b>безробітні<\/b><\/i> зумери і викладають у соцмережі фото цілоденного перебування в ліжку, протестуючи в такий спосіб проти емоційного вигорання на роботі."], ["S", "Але питання не в якості навчальних програм – воно в масовій культурі, що націлена насамперед на інтереси підлітків, а ще в цьому винні й<b><i> сучасні<\/i><\/b> родини, які, на жаль, не змогли виробити в дітей елементарних побутових навичок."], ["T", "Виявляється, <b><i>головна<\/i><\/b> проблема людства полягає в тому, що воно не вміє старшати: у світі масово організовують курси «дорослішання», де молодь навчається прати, складати бюджет чи орієнтуватися в супермаркеті не гуглячи «що таке ріпа?» чи «як зварити борщ?»."], ["D", "Ясна річ, усі мають по-своєму дорослішати, знімати рожеві окуляри, бодай зрідка виходити з онлайну й пробувати розібратися в складнощах сучасного світу без допомоги ШІ – і питання лише в тому, чи ми ще на це<b><i> спроможні<\/i><\/b>."], ["C", "Цікаво, що зумери у своїй безпорадності звинувачують освіту: мовляв, їх і не вчать дорослішати, натомість школа «забиває» в голови <b><i>непотрібні <\/i><\/b>факти – тобто викладання «просідає» не в теоретичному плані – воно «недопрацьовує» в практичному."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["TCSZD", "TZDCS", "TDCSZ", "TCZSD", "TZCDS"], "answer": 0}, {"n": 30, "kind": "order", "intro": "", "sents": [["Z", "Способи, що допомогли б зарадити появі інтернет-задирак, якраз і <b><i>покликана <\/i><\/b>забезпечувати гуманітарна освіта: наприклад, читання художньої літератури дає змогу формувати різне ставлення до нової інформації."], ["S", "Інакше кажучи, ці коментатори анітрохи не відчувають потреби в осмисленні тексту й не намагаються на основі пізнаного створити значущі особистісні сенси, що є <b><i>відповідними<\/i><\/b> умовам інтелектуальної діяльності."], ["T", "Спостерігаючи за соціальними мережами чи інформаційними ресурсами, де можливість<b><i> коментувати<\/i><\/b> відкрита всім помічаємо, як зростає критична маса людей, які воліли б писати під вигаданими іменами з позиції таких собі всезнайок."], ["D", "Відмова від такого моделювання картини світу й принагідних способів дій призводить до нівелювання відповідальної особистості й дедалі частіше стимулює<b><i> застосовувати<\/i><\/b> знання суто для конкретної ситуації."], ["C", "Їхні зауваги грубі й надто емоційні: це зверхні й провокаційні репліки осіб, які <b><i>не здатні <\/i><\/b>до дискусії, адже цілковито не готові зрозуміти чиюсь думку й завжди говорять наперекір."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["TSCDZ", "TCZDS", "TDSCZ", "TSCZD", "TZDSC"], "answer": 1}, {"n": 31, "kind": "order", "intro": "", "sents": [["Z", "Професійні тести IQ – це стандартизовані психодіагностичні <b>методики<\/b>, які тривають від години й охоплюють різні типи завдань."], ["S", "І хоча приємно бачити себе «генієм», реальність значно прозаїчніша: на <b>розвиток<\/b> людини більше впливають мотивація, середовище, досвід й емоційна стійкість, а не короткий онлайн-тест із картинками."], ["T", "На думку психологів, <b>інтелект<\/b> – багатовимірний, і його неможливо оцінити короткими картинками або кількома головоломками."], ["C", "«Ваш IQ – 148, ви належите до найрозумніших 2 % людей», – такі <b>повідомлення<\/b> часто з’являються в соціальній мережі «Фейсбук»."], ["D", "Онлайн-версії із соцмережі, натомість, містять лише один тип запитань, не беруть до уваги вікові й культурні <b>норми<\/b>, не контролюють умов проходження, часто видають завищені результати, щоб користувач поділився тестом у сториз."]], "prompt": "Первинний текст буде відновлено, якщо речення розташувати в послідовності, запропонованій у рядку", "options": ["CSZDT", "CSDZT", "CZSTD", "CDZTS", "CTSZD"], "answer": 0}, {"n": 32, "kind": "text", "intro": "<b>Прочитайте текст і виконайте завдання<\/b>", "passage": "(1) Минали <i>дні<\/i>, а дощів, так довго очікуваних, не/було. (2) Не/лише сонце, але й усе небо палало, дихало спекою. (3) <i>Степи<\/i> поступово втрачали свої яскраві <i>барви<\/i>, свою весняну […] свіжість. (4) Повітря було наскрізь сухе, не/випадала навіть роса на світанку. (5) Із-за обрію тихо виткнувся ріжечок ледве помітної, синьої <i>хмари<\/i>, що не/забаром уже закрив собою величезний сектор неба.", "prompt": "Зміст третього речення НЕ є наслідком", "options": ["першого речення", "другого речення", "четвертого речення", "п’ятого речення"], "answer": 3}];
+const TOOLS=[
+{k:'syn',n:'Синоніми',g:'лексичний',c:'#2340b8',ex:'…<mark>Петро</mark> хотів їхати поруч із верховими… Іде <mark>сердега</mark> мовчки і голову понурив (П. Куліш).',why:'Замінюємо слово, щоб уникнути тавтології.'},
+{k:'rep',n:'Повтор слів',g:'лексичний',c:'#cf4724',ex:'Слово — <mark>зброя</mark>. Як усяку <mark>зброю</mark>, його треба чистити й доглядати (М. Рильський).',why:'Свідомий повтор фіксує увагу на головному.'},
+{k:'pro',n:'Займенники',g:'морфологічний',c:'#0b8466',ex:'<mark>Монтег</mark> піднявся на ескалаторі… <mark>Він</mark> простував до рогу (Р. Бредбері).',why:'Займенник вказує на особу чи предмет із попереднього речення.'},
+{k:'adv',n:'Прислівники',g:'морфологічний',c:'#a8650a',ex:'…двері в <mark>домі Редлі</mark> були завжди зачинені… Двері <mark>тут</mark> зачиняють лише в холод (Гарпер Лі).',why:'Прислівник вказує на місце, час, спосіб дії.'},
+{k:'con',n:'Сполучники',g:'граматичний',c:'#7a3cc0',ex:'…нічого ганебного в тому не було. <mark>Але</mark> містер Редлі був іншої думки (Гарпер Лі).',why:'Протиставлення, приєднання, пояснення.'},
+{k:'ver',n:'Єдність форм дієслів',g:'граматичний',c:'#c0186a',ex:'Він <mark>сказав</mark>… <mark>Визнав</mark> як факт. Він <mark>носив</mark> своє щастя… (Р. Бредбері).',why:'Усі дієслова в одному часі та роді.'},
+{k:'ins',n:'Вставні слова',g:'граматичний',c:'#0a74b0',ex:'Поставимо «Ревізор»… <mark>По-перше</mark>, це не про любов. <mark>По-друге</mark>… (В. Нестайко).',why:'Нумерують думки, підсумовують, уточнюють.'}];
+const TC=Object.fromEntries(TOOLS.map(t=>[t.k,t]));
+const M1=[
+{t:'Усі в нашому класі займаються спортом. Дівчата люблять грати в баскетбол та волейбол. Хлопці надають перевагу плаванню. Також у нас є кіберспортсмени.',a:'p',e:'Речення 2–4 незалежні одне від одного, але всі деталізують перше — «центр і сателіти».'},
+{t:'Настала весна. Тому ми організували толоку. Призначили її на суботу, щоб усі мали можливість допомогти.',a:'s',e:'«Тому» спирається на перше речення, «її» замінює «толоку» з другого — естафета.'},
+{t:'Осінній ліс вражає барвами. Клени палають багряним. Берези світяться золотом. Дуби вбралися в мідь.',a:'p',e:'Однакова будова речень (підмет + присудок), усі розкривають думку першого.'},
+{t:'Учні вирушили до музею. Музей розташований у старовинному будинку. Будинок звели ще в XIX столітті.',a:'s',e:'Кінець одного речення стає початком наступного: «музею — Музей», «будинку — Будинок».'},
+{t:'Гарна книжка — найкращий співрозмовник. Вона вчить думати. Вона розраджує у хвилини смутку. Вона відкриває нові світи.',a:'p',e:'Кожне речення окремо пояснює перше; однаковий початок «Вона…» — ознака паралельності.'},
+{t:'Коли Ти матимеш свій характер… Бо характер — це фундамент для майбутньої будівлі. Коли він міцний, то на ньому можна зводити хмарочоси… (В. Стус)',a:'s',e:'Повтор «характер», сполучник «бо», займенник «він» — кожне речення тримається за попереднє.'},
+{t:'А ще я думав про книжки. І вперше зрозумів, що за кожною з них стоїть людина. Людина думала, виношувала в собі думки. (Р. Бредбері)',a:'s',e:'Слово «людина» з кінця другого речення підхоплено на початку третього — ланцюг.'},
+{t:'Київ — місто контрастів. Тут поруч стоять давні храми і скляні хмарочоси. Тут вирує нічне життя і панує тиша парків.',a:'p',e:'Речення 2 і 3 рівноправні, обидва ілюструють «контрасти» з першого.'}];
+const M2=[
+{src:'Р. Бредбері',t:'А ще я думав про книжки. [І|con] вперше [зрозумів|ver], що за кожною з них стоїть людина. [Людина|rep] думала, виношувала в собі думки. Витрачала безліч часу, щоб записати [їх|pro] на папері. [А|con] мені це раніше і в голову не приходило.'},
+{src:'Лист Василя Стуса до сина',t:'Коли Ти матимеш свій характер… [Бо|con] [характер|rep] — це фундамент для майбутньої будівлі. Коли [він|pro] міцний, то на ньому можна зводити хмарочоси…'},
+{src:'П. Куліш; Гарпер Лі',t:'…Петро хотів їхати поруч із верховими… Іде [сердега|syn] мовчки і голову понурив. …у неділю віконниці та двері в домі Редлі були завжди зачинені… Двері [тут|adv] зачиняють лише в холод.'},
+{src:'В. Нестайко; Р. Бредбері',t:'Поставимо «Ревізор»… [По-перше|ins], це не про любов. Монтег піднявся на ескалаторі… [Він|pro] простував до рогу. Він сказав… [Визнав|ver] як факт.'}];
+const M3=[
+{n:'Естафета',s:['Настала весна.','Тому ми організували толоку.','Призначили її на суботу, щоб усі мали можливість допомогти.'],e:'<mark>Тому</mark> — наслідок першого речення; <mark>її</mark> — займенник замість «толоку».'},
+{n:'Майстер-клас від Рея Бредбері',s:['А ще я думав про книжки.','І вперше зрозумів, що за кожною з них стоїть людина.','Людина думала, виношувала в собі думки.','Витрачала безліч часу, щоб записати їх на папері.','А мені це раніше і в голову не приходило.'],e:'Сполучник <mark>І</mark>, повтор <mark>людина</mark>, займенник <mark>їх</mark> (= думки), сполучник <mark>А</mark>, дієслова минулого часу — п\'ять засобів в одній естафеті.'},
+{n:'Біткоїни на смітнику',sh:['D','S','C','T','Z'],s:['Джеймс Гауеллс, чоловік із Ньюпорта, – безвідповідальний <b>тримач</b> криптовалюти.','На його твердому диску зберігалося понад 7500 біткоїнів.','Британець викинув твердий <b>диск</b>, а коли Джеймс зрозумів помилку, знайти <b>накопичувач</b> уже було неможливо.','Тобто <b>він</b> власноруч позбувся кількох сотень мільйонів доларів.','Гауеллс, навіть, пропонував міській владі за велику суму провести <b>розкопки</b> на сміттєзвалищі й організувати пошуки твердого диска, але йому відмовили.'],e:'Перше речення називає героя. <mark>його</mark> — займенник, <mark>Британець</mark> — синонім до «Гауеллс», <mark>твердий диск</mark> — повтор, <mark>Тобто</mark> — підсумок, <mark>навіть</mark> додає останній факт. У тесті це варіант А.'},
+{n:'Історія автоспорту',sh:['T','Z','D','C','S'],s:['Історія автоспорту почалася з винаходу автомобілів наприкінці XIX <b>століття</b>.','Спочатку <b>перегони</b> проводили на дорогах загального користування, вони були більше випробуванням надійності та швидкості техніки, ніж спортивним заходом.','Однак із розвитком автомобільної індустрії та появою спеціалізованих трас <b>автоспорт</b> став набувати все більшої популярності.','Перші спеціалізовані перегонові траси, як-от Індіанаполіс і Ле-Ман стали місцем <b>проведення</b> знаменитих перегонів.','Формула-1 стала найпрестижнішою серією автоперегонів у світі, збираючи найкращих перегонників і <b>команди</b> з усього світу.'],e:'Хронологія: <mark>почалася</mark> → <mark>Спочатку</mark> → <mark>Однак із розвитком</mark> (протиставлення) → <mark>спеціалізовані траси</mark> (повтор) → Формула-1 як вершина. У тесті це варіант Д.'}];
+
+const LET='АБВГД';
+const SHP={T:'<path d="M12 3 22 21H2Z"/>',C:'<circle cx="12" cy="12" r="9"/>',D:'<path d="M12 2 22 12 12 22 2 12Z"/>',S:'<rect x="3.5" y="3.5" width="17" height="17"/>',Z:'<path d="M2 4h20l-4 16H6Z"/>'};
+const SHN={T:'трикутник',C:'коло',D:'ромб',S:'квадрат',Z:'трапеція'};
+const shp=c=>`<svg class="shp" viewBox="0 0 24 24" role="img" aria-label="${SHN[c]}"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round">${SHP[c]}</g></svg>`;
+const $=id=>document.getElementById(id);
+
+let S=null;
+const fresh=()=>({m1:{},m2:{},m2done:{},m3o:{},m3done:{},m4:{},hint:{},cur:0,tool:'syn'});
+const KEY='arch-text-trainer-v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(d){let v=d&&d.m1?d:null;if(!v)try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.m1)v=x}catch(e){}v=v||fresh();v.m3o=v.m3o||{};return v}
+
+/* teoria */
+$('toolsGrid').innerHTML=TOOLS.map((t,i)=>`<div class="tool" style="--c:${t.c}"><small>${i+1} · ${t.g}</small><h3>${t.n}</h3><p>${t.ex}</p><p style="color:var(--mut);font-size:14px;margin-top:6px">${t.why}</p></div>`).join('');
+
+/* m1 */
+function drawM1(){
+ $('m1list').innerHTML=M1.map((q,i)=>{const a=S.m1[i];const btn=(v,l)=>`<button type="button" data-i="${i}" data-v="${v}" class="${a===v?'sel '+(v===q.a?'good':'wrong'):''}" ${a?'disabled':''}>${l}</button>`;
+ return `<div class="q1"><p>${q.t}</p><div class="row">${btn('p','Паралельний')}${btn('s','Послідовний')}</div>${a?`<div class="fb ${a===q.a?'good':'wrong'}"><b class="${a===q.a?'ok':'bad'}">${a===q.a?'Правильно!':'Ні, тут '+(q.a==='p'?'паралельний':'послідовний')+'.'}</b> ${q.e}</div>`:''}</div>`}).join('');
+}
+$('m1list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||S.m1[b.dataset.i])return;S.m1[b.dataset.i]=b.dataset.v;drawM1();upd()});
+
+/* m2 */
+const M2P=M2.map(x=>{const tg=[];const h=x.t.replace(/\[([^|\]]+)\|(\w+)\]/g,(_,w,k)=>{tg.push(k);return `\u0001${tg.length-1}|${w}\u0002`});return {...x,tg,h}});
+function drawPal(){$('palette').innerHTML=TOOLS.map(t=>`<button type="button" style="--c:${t.c}" data-k="${t.k}" aria-pressed="${S.tool===t.k}">${t.n}</button>`).join('')+`<p class="hint">Обраний інструмент: <b>${TC[S.tool].n}</b></p>`}
+function drawM2(){
+ $('xlist').innerHTML=M2P.map((x,ci)=>{const done=S.m2done[ci];
+  const html=x.h.replace(/\u0001(\d+)\|([^\u0002]+)\u0002/g,(_,j,w)=>{const id=ci+'_'+j,v=S.m2[id],t=v&&TC[v];const cls=done?(v===x.tg[j]?'good':'wrong'):'';
+   return `<button type="button" class="w ${cls}" data-id="${id}" ${t?`data-t="${v}" style="--c:${t.c}"`:''} ${done?'disabled':''}>${w}${t?`<span class="lab">${t.n.toLowerCase()}</span>`:''}</button>`});
+  const ok=x.tg.filter((k,j)=>S.m2[ci+'_'+j]===k).length;
+  return `<div class="xcard"><p class="src">${x.src} · слів для розмітки: ${x.tg.length}</p><p class="txt">${html}</p>${done?`<div class="fb ${ok===x.tg.length?'good':'wrong'}"><b>${ok} з ${x.tg.length} правильно.</b> ${x.tg.map((k,j)=>S.m2[ci+'_'+j]===k?'':`<br>«${x.h.match(new RegExp('\\u0001'+j+'\\|([^\\u0002]+)'))[1]}» — це ${TC[k].n.toLowerCase()}.`).join('')}</div>`:`<button type="button" class="btn" data-chk="${ci}">Перевірити</button>`}</div>`}).join('');
+}
+$('palette').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tool=b.dataset.k;drawPal();save()});
+$('xlist').addEventListener('click',e=>{const w=e.target.closest('.w');if(w&&!w.disabled){S.m2[w.dataset.id]=S.m2[w.dataset.id]===S.tool?undefined:S.tool;drawM2();save();return}
+ const c=e.target.closest('[data-chk]');if(c){const ci=+c.dataset.chk;const n=M2P[ci].tg.length;const filled=M2P[ci].tg.filter((k,j)=>S.m2[ci+'_'+j]).length;
+  if(filled<n){c.textContent='Розміч ще '+(n-filled)+' сл.';return}S.m2done[ci]=1;drawM2();upd()}});
+
+/* m3 */
+const order=(n,seed)=>{const a=[...Array(n).keys()];let s=seed*9301+49297;for(let i=n-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.every((v,i)=>v===i))a.reverse();return a};
+const POOL=M3.map((p,i)=>order(p.s.length,i+7));
+const cur3=pi=>{const o=S.m3o[pi];return o&&o.length===M3[pi].s.length?o:(S.m3o[pi]=[...POOL[pi]])};
+function drawM3(){
+ $('pzlist').innerHTML=M3.map((p,pi)=>{const st=cur3(pi);const done=S.m3done[pi];const bad=S['m3bad'+pi];
+  const firstWrong=bad?st.findIndex((k,i)=>k!==i):-1;
+  return `<div class="pz ${done?'solved':''}"><div class="top"><h3>${pi+1}. ${p.n}</h3><span>${p.s.length} речень</span></div>
+  <div class="list" data-p="${pi}">${st.map((k,i)=>`<div class="brk ${i===firstWrong?'wrong':''}" data-k="${k}">${done?'<span style="width:12px"></span>':`<span class="grip" aria-hidden="true" title="Перетягни">⠿</span>`}<span class="no">${i+1}</span>${p.sh?shp(p.sh[k]):''}<span class="txt">${p.s[k]}</span>${done?'':`<span class="mv"><button type="button" data-mv="-1" data-p="${pi}" data-i="${i}" ${i===0?'disabled':''} aria-label="Вище">▲</button><button type="button" data-mv="1" data-p="${pi}" data-i="${i}" ${i===st.length-1?'disabled':''} aria-label="Нижче">▼</button></span>`}</div>`).join('')}</div>
+  ${done?`<div class="fb good done"><b class="ok">Стіна стоїть міцно!</b> ${p.e}</div>`:`<div class="acts"><button type="button" class="btn" data-chk3="${pi}">Перевірити</button><button type="button" data-rst="${pi}">Перемішати знову</button></div>${bad?`<div class="fb wrong"><b class="bad">Стіна хитається.</b> Перша цеглина не на своєму місці позначена червоним. Подумай, на яке слово з попереднього речення вона спирається.</div>`:''}`}</div>`}).join('');
+}
+$('pzlist').addEventListener('click',e=>{
+ const m=e.target.closest('[data-mv]');if(m){const pi=+m.dataset.p,i=+m.dataset.i,j=i+ +m.dataset.mv,st=cur3(pi);if(j<0||j>=st.length)return;[st[i],st[j]]=[st[j],st[i]];S['m3bad'+pi]=0;drawM3();save();const nb=document.querySelector(`[data-mv="${m.dataset.mv}"][data-p="${pi}"][data-i="${j}"]`);(nb&&!nb.disabled?nb:document.querySelector(`[data-p="${pi}"][data-i="${j}"]`))?.focus();return}
+ const c=e.target.closest('[data-chk3]');if(c){const pi=+c.dataset.chk3;const st=cur3(pi);if(st.every((k,i)=>k===i)){S.m3done[pi]=1;S['m3bad'+pi]=0}else{S['m3bad'+pi]=1;S['m3try'+pi]=(S['m3try'+pi]||0)+1}drawM3();upd();return}
+ const r=e.target.closest('[data-rst]');if(r){const pi=+r.dataset.rst;const st=cur3(pi);for(let i=st.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[st[i],st[j]]=[st[j],st[i]]}if(st.every((k,i)=>k===i))st.reverse();S['m3bad'+pi]=0;drawM3();save()}});
+/* drag */
+let D=null;
+$('pzlist').addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||e.button>0)return;const el=g.closest('.brk');e.preventDefault();
+ D={el,list:el.parentElement,y0:e.clientY,id:e.pointerId};el.classList.add('drag');try{g.setPointerCapture(e.pointerId)}catch(_){}});
+$('pzlist').addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;e.preventDefault();const {el,list}=D;
+ const move=(fn)=>{const t0=el.offsetTop;fn();D.y0+=el.offsetTop-t0};
+ let dy=e.clientY-D.y0;el.style.transform=`translateY(${dy}px)`;
+ const mid=el.offsetTop+dy+el.offsetHeight/2;
+ const pr=el.previousElementSibling,nx=el.nextElementSibling;
+ if(pr&&mid<pr.offsetTop+pr.offsetHeight/2)move(()=>list.insertBefore(el,pr));
+ else if(nx&&mid>nx.offsetTop+nx.offsetHeight/2)move(()=>list.insertBefore(nx,el));
+ dy=e.clientY-D.y0;el.style.transform=`translateY(${dy}px)`;
+ [...list.children].forEach((c,i)=>{const n=c.querySelector('.no');if(n)n.textContent=i+1});
+ if(e.clientY<70)scrollBy(0,-8);else if(e.clientY>innerHeight-40)scrollBy(0,8)});
+const endDrag=e=>{if(!D||e.pointerId!==D.id)return;const pi=+D.list.dataset.p;S.m3o[pi]=[...D.list.children].map(c=>+c.dataset.k);S['m3bad'+pi]=0;D.el.style.transform='';D=null;drawM3();save()};
+$('pzlist').addEventListener('pointerup',endDrag);$('pzlist').addEventListener('pointercancel',endDrag);
+
+/* m4 */
+function drawNums(){$('nums').innerHTML=ZNO.map((q,i)=>{const a=S.m4[i];return `<button type="button" data-n="${i}" class="${i===S.cur?'cur':''} ${a==null?'':(a===q.answer?'good':'wrong')}" aria-label="Завдання ${i+1}">${i+1}</button>`}).join('')+`<p class="info">Зелені — правильно, червоні — помилка.</p>`}
+function drawZ(){
+ const q=ZNO[S.cur],a=S.m4[S.cur],ans=a!=null;
+ let body='';
+ if(q.kind==='order'){
+  body=(q.intro?`<p class="intro">${q.intro}</p>`:'')+`<div class="st">${q.sents.map(([c,t])=>`<div class="ic">${shp(c)}</div><div>${t}</div>`).join('')}</div><p class="prompt">${q.prompt}</p>`+
+  `<div class="opts">${q.options.map((o,i)=>`<button type="button" data-o="${i}" class="${ans&&i===q.answer?'good':''} ${ans&&i===a&&a!==q.answer?'wrong':''}" ${ans?'disabled':''} aria-label="Варіант ${LET[i]}: ${[...o].map(c=>SHN[c]).join(', ')}"><span class="ltr">${LET[i]}</span><span class="sq">${[...o].map(shp).join('')}</span></button>`).join('')}</div>`;
+ }else{
+  body=`<p class="intro">${q.intro}</p><div class="passage">${q.passage}</div><p class="prompt">${q.prompt}</p><div class="opts">${q.options.map((o,i)=>`<button type="button" data-o="${i}" class="${ans&&i===q.answer?'good':''} ${ans&&i===a&&a!==q.answer?'wrong':''}" ${ans?'disabled':''}><span class="ltr">${LET[i]}</span><span>${o}</span></button>`).join('')}</div>`;
+ }
+ let fb='';
+ if(ans){const good=a===q.answer;fb=`<div class="fb ${good?'good':'wrong'}"><b class="${good?'ok':'bad'}">${good?'Правильно!':'Помилка. Правильна відповідь — '+LET[q.answer]+'.'}</b>`;
+  if(q.kind==='order'){const m=Object.fromEntries(q.sents);fb+=`<div class="restored"><p style="font-weight:600">Відновлений текст:</p>${[...q.options[q.answer]].map(c=>`<p>${shp(c)}${m[c]}</p>`).join('')}</div>`}
+  else fb+=' Третє речення — про те, що степи втрачають барви. Це наслідок відсутності дощів (1), спеки (2) і сухого повітря (4), а ось поява хмари (5) сталася пізніше й наслідком не є.';
+  fb+='</div>'}
+ else if(S.hint[S.cur]&&q.kind==='order'){const f=q.options[q.answer][0];const t=Object.fromEntries(q.sents)[f];fb=`<div class="fb"><b>Підказка:</b> текст починається з речення ${shp(f)} — «${t.replace(/<[^>]+>/g,'').slice(0,70)}…». Зачин зазвичай не має слів-відсилань (він, це, тому, отже, однак).</div>`}
+ $('zcard').innerHTML=`<div class="cnt">Завдання ${S.cur+1} з ${ZNO.length}</div>${body}${fb}<div class="zbar"><button type="button" data-nav="-1" ${S.cur===0?'disabled':''}>← Назад</button>${!ans&&q.kind==='order'&&!S.hint[S.cur]?'<button type="button" data-hint="1">Підказка</button>':''}<span class="sp"></span><button type="button" class="btn" data-nav="1" ${S.cur===ZNO.length-1?'disabled':''}>Далі →</button></div>`;
+ drawNums();
+}
+$('zcard').addEventListener('click',e=>{const o=e.target.closest('[data-o]');if(o&&S.m4[S.cur]==null){S.m4[S.cur]=+o.dataset.o;drawZ();upd();return}
+ const n=e.target.closest('[data-nav]');if(n){S.cur=Math.max(0,Math.min(ZNO.length-1,S.cur+ +n.dataset.nav));drawZ();save();$('m4').scrollIntoView({block:'start'});return}
+ if(e.target.closest('[data-hint]')){S.hint[S.cur]=1;drawZ();save()}});
+$('nums').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;S.cur=+b.dataset.n;drawZ();save();if(innerWidth<=860)$('zcard').scrollIntoView({block:'start'})});
+
+/* score */
+function score(){
+ const m1=M1.filter((q,i)=>S.m1[i]===q.a).length;
+ const m2=M2P.reduce((s,x,ci)=>s+(S.m2done[ci]?x.tg.filter((k,j)=>S.m2[ci+'_'+j]===k).length:0),0);
+ const m3=M3.reduce((s,p,i)=>s+(S.m3done[i]?Math.max(1,3-(S['m3try'+i]||0)):0),0);
+ const m4=ZNO.filter((q,i)=>S.m4[i]===q.answer).length*2-ZNO.filter((q,i)=>S.m4[i]===q.answer&&S.hint[i]).length;
+ return [{n:'Місія 1 · план будови',v:m1,max:M1.length},{n:'Місія 2 · рентген',v:m2,max:M2P.reduce((s,x)=>s+x.tg.length,0)},{n:'Місія 3 · стіна',v:m3,max:M3.length*3},{n:'Місія 4 · тести',v:m4,max:ZNO.length*2}];
+}
+const RANKS=[[0,'Підмайстер'],[.3,'Муляр'],[.55,'Інженер тексту'],[.8,'Головний архітектор']];
+function upd(){
+ const sc=score(),tot=sc.reduce((s,x)=>s+x.v,0),max=sc.reduce((s,x)=>s+x.max,0);
+ $('topScore').textContent=tot+' цеглин';
+ ['m1pts','m2pts','m3pts','m4pts'].forEach((id,i)=>$(id).textContent=sc[i].v+' / '+sc[i].max);
+ $('fBig').textContent=tot;$('fMax').textContent=max;
+ const r=tot/max;let ri=0;RANKS.forEach((x,i)=>{if(r>=x[0])ri=i});$('fRank').textContent=RANKS[ri][1];
+ $('fNext').textContent=ri<RANKS.length-1?`До звання «${RANKS[ri+1][1]}» — ще ${Math.ceil(RANKS[ri+1][0]*max)-tot} цеглин.`:'Найвище звання! Текст у твоїх руках — споруда, а не купа речень.';
+ $('fBars').innerHTML=sc.map(x=>`<div class="bar"><div class="lb"><span>${x.n}</span><span>${x.v} / ${x.max}</span></div><div class="tr"><i style="width:${x.max?x.v/x.max*100:0}%"></i></div></div>`).join('')+'<p style="font-size:14px;opacity:.8;margin:4px 0 0">Бали: місія 1 — по 1 за відповідь; місія 2 — по 1 за слово; місія 3 — до 3 за стіну (менше за кожну невдалу спробу); тести — 2 бали, 1 з підказкою.</p>';
+ save();
+}
+$('resetAll').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.sure){S=fresh();b.textContent='Почати все спочатку';delete b.dataset.sure;all();location.hash='#start'}else{b.dataset.sure=1;b.textContent='Точно? Натисни ще раз'}});
+
+/* hero wall */
+(()=>{const rows=[['тому','він','по-перше'],['сердега','бо','тут','але'],['однак','проте','їх'],['повтор','тобто','спочатку','це'],['вона','навіть','саме']];
+ let out='';rows.forEach((r,ri)=>{const y=330-ri*58,h=50,off=ri%2?20:46,w=(520-off*2+ (ri%2?0:0))/r.length;
+  r.forEach((t,i)=>{const x=40+(ri%2?0:26)+i*((520-(ri%2?0:52))/r.length),bw=(520-(ri%2?0:52))/r.length-6;const blue=(ri*3+i)%4===1;
+   out+=`<g><rect x="${x+3}" y="${y}" width="${bw}" height="${h}" rx="6" fill="url(#${blue?'bb':'br'})"/><rect x="${x+3}" y="${y}" width="${bw}" height="6" rx="3" fill="#fff" opacity=".22"/><text x="${x+3+bw/2}" y="${y+32}">${t}</text></g>`})});
+ document.getElementById('wall').innerHTML=out})();
+
+function all(){drawM1();drawPal();drawM2();drawM3();drawZ();upd()}
+function start(d){S=load(d);all()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
